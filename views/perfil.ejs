@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, serif;
+      background: #f6eee3;
+      color: #443025;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+      padding: 40px 36px;
+      background: #fffaf4;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(65, 40, 24, 0.12);
+    }
+
+    h1 {
+      color: #65432e;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      color: #65432e;
+      font-size: 18px;
+      margin: 28px 0 6px;
+    }
+
+    .subtitulo {
+      text-align: center;
+      color: #8a7566;
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+
+    .dica {
+      color: #8a7566;
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0 0 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 7px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 19px;
+      border: 1px solid #d6c4b3;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    input:focus {
+      outline: 2px solid #a87e5d;
+      border-color: transparent;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #76513a;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #593a29;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #a87e5d;
+      outline-offset: 2px;
+    }
+
+    .erro {
+      background: #fbe8e5;
+      color: #9c3333;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .sucesso {
+      background: #e8f3e6;
+      color: #2f6b3a;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 23px;
+      line-height: 2;
+      font-size: 14px;
+    }
+
+    a {
+      color: #76513a;
+      font-weight: bold;
+    }
+
+    .sair {
+      background: none;
+      color: #76513a;
+      width: auto;
+      padding: 0;
+      font-size: 14px;
+      text-decoration: underline;
+    }
+
+    .sair:hover {
+      background: none;
+      color: #593a29;
+    }
+
+    .excluir-conta {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid #d6c4b3;
+    }
+
+    .excluir-conta .dica {
+      color: #9c3333;
+    }
+
+    .botao-excluir {
+      background: #9c3333;
+    }
+
+    .botao-excluir:hover {
+      background: #762525;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Meu perfil ☕</h1>
+
+    <p class="subtitulo">
+      Atualize seus dados quando precisar.
+    </p>
+
+    <% if (erro) { %>
+      <div class="erro" role="alert">
+        <%= erro %>
+      </div>
+    <% } %>
+
+    <% if (sucesso) { %>
+      <div class="sucesso" role="status">
+        <%= sucesso %>
+      </div>
+    <% } %>
+
+    <form action="/perfil" method="POST">
+      <label for="nome">Nome completo</label>
+      <input
+        type="text"
+        id="nome"
+        name="nome"
+        maxlength="100"
+        autocomplete="name"
+        value="<%= dados.nome %>"
+        required
+      >
+
+      <label for="email">E-mail</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        maxlength="150"
+        autocomplete="email"
+        value="<%= dados.email %>"
+        required
+      >
+
+      <h2>Alterar senha</h2>
+      <p class="dica">
+        Opcional. Deixe em branco para manter a senha atual.
+      </p>
+
+      <label for="senhaAtual">Senha atual</label>
+      <input
+        type="password"
+        id="senhaAtual"
+        name="senhaAtual"
+        autocomplete="current-password"
+      >
+
+      <label for="novaSenha">Nova senha</label>
+      <input
+        type="password"
+        id="novaSenha"
+        name="novaSenha"
+        minlength="8"
+        autocomplete="new-password"
+      >
+
+      <button type="submit">Salvar alterações</button>
+    </form>
+
+    <section class="excluir-conta">
+      <h2>Excluir conta</h2>
+      <p class="dica">
+        Esta ação é permanente. Seus dados, pedidos e itens dos pedidos
+        associados serão apagados.
+      </p>
+
+      <form
+        action="/perfil/excluir"
+        method="POST"
+        onsubmit="return confirm('Tem certeza? Sua conta e seus pedidos serão excluídos permanentemente.');"
+      >
+        <button type="submit" class="botao-excluir">Excluir minha conta</button>
+      </form>
+    </section>
+
+    <div class="links">
+      <a href="/">Voltar para o início</a>
+
+      <form action="/logout" method="POST">
+        <button type="submit" class="sair">Sair da conta</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

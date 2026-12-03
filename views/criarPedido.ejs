@@ -1,0 +1,227 @@
+<%- include('partials/header') %>
+
+<style>
+  .pedido-form {
+    max-width: 560px;
+  }
+
+  .pedido-form .caixa {
+    margin-bottom: 20px;
+  }
+
+  .pedido-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .pedido-form select,
+  .pedido-form input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: inherit;
+    background-color: white;
+    color: var(--verde);
+  }
+
+  .pedido-form input[type="number"] {
+    max-width: 120px;
+  }
+
+  .pedido-form input:disabled {
+    background-color: #f1f1ee;
+    cursor: not-allowed;
+  }
+
+  .pedido-form .linha-qtd {
+    margin-top: 14px;
+  }
+
+  .pedido-form .total {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .pedido-form button[type="submit"] {
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-family: inherit;
+  }
+
+  .pedido-form .links-pedido {
+    margin-top: 20px;
+    color: var(--cinza);
+  }
+
+  .pedido-form .links-pedido a {
+    text-decoration: underline;
+    margin-right: 14px;
+  }
+
+  .aviso-erro,
+  .aviso-sucesso {
+    max-width: 560px;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+  }
+
+  .aviso-erro {
+    background-color: #fbe8e5;
+    color: #9c3333;
+  }
+
+  .aviso-sucesso {
+    background-color: #e3f1e7;
+    color: #1d6b3a;
+  }
+</style>
+
+<section class="container secao">
+  <h1 class="titulo-pagina">Fazer pedido</h1>
+  <p class="descricao-pagina">
+    Escolha um item do cardápio e/ou um livro. O pedido fica salvo na sua conta.
+  </p>
+
+  <% if (erro) { %>
+    <div class="aviso-erro" role="alert"><%= erro %></div>
+  <% } %>
+
+  <% if (sucesso) { %>
+    <div class="aviso-sucesso" role="status"><%= sucesso %></div>
+  <% } %>
+
+  <% if (!podePedir) { %>
+    <div class="caixa" style="max-width: 560px;">
+      <p>Apenas contas de cliente podem fazer pedidos.</p>
+    </div>
+  <% } else { %>
+
+    <form class="pedido-form" action="/criar-pedido" method="POST">
+
+      <div class="caixa">
+        <label for="produto">Cardápio</label>
+        <select id="produto" name="produto">
+          <option value="">Nenhum item do cardápio</option>
+          <% produtos.forEach(function(p) { %>
+            <option
+              value="<%= p.id %>"
+              data-preco="<%= p.preco %>"
+              data-estoque="<%= p.estoque %>"
+              <%= p.estoque < 1 ? 'disabled' : '' %>
+              <%= String(p.id) === escolha.produto ? 'selected' : '' %>
+            >
+              <%= p.nome %> — R$ <%= p.preco.toFixed(2).replace('.', ',') %><%= p.estoque < 1 ? ' (esgotado)' : '' %>
+            </option>
+          <% }) %>
+        </select>
+
+        <div class="linha-qtd">
+          <label for="quantidadeProduto">Quantidade</label>
+          <input
+            type="number"
+            id="quantidadeProduto"
+            name="quantidadeProduto"
+            min="1"
+            step="1"
+            value="<%= escolha.quantidadeProduto || 1 %>"
+          >
+        </div>
+      </div>
+
+      <div class="caixa">
+        <label for="livro">Livros</label>
+        <select id="livro" name="livro">
+          <option value="">Nenhum livro</option>
+          <% livros.forEach(function(l) { %>
+            <option
+              value="<%= l.id %>"
+              data-preco="<%= l.preco %>"
+              data-estoque="<%= l.estoque %>"
+              <%= l.estoque < 1 ? 'disabled' : '' %>
+              <%= String(l.id) === escolha.livro ? 'selected' : '' %>
+            >
+              <%= l.titulo %> — <%= l.autor %> — R$ <%= l.preco.toFixed(2).replace('.', ',') %><%= l.estoque < 1 ? ' (esgotado)' : '' %>
+            </option>
+          <% }) %>
+        </select>
+
+        <div class="linha-qtd">
+          <label for="quantidadeLivro">Quantidade</label>
+          <input
+            type="number"
+            id="quantidadeLivro"
+            name="quantidadeLivro"
+            min="1"
+            step="1"
+            value="<%= escolha.quantidadeLivro || 1 %>"
+          >
+        </div>
+      </div>
+
+      <p class="total">Total: <span id="total">R$ 0,00</span></p>
+
+      <button type="submit" class="botao">Salvar pedido</button>
+
+      <p class="links-pedido">
+        <a href="/cardapio">Ver cardápio completo</a>
+        <a href="/livros">Ver todos os livros</a>
+      </p>
+    </form>
+
+    <script>
+      (function () {
+        var selectProduto = document.getElementById('produto');
+        var qtdProduto = document.getElementById('quantidadeProduto');
+        var selectLivro = document.getElementById('livro');
+        var qtdLivro = document.getElementById('quantidadeLivro');
+        var total = document.getElementById('total');
+
+        function formatar(valor) {
+          return 'R$ ' + valor.toFixed(2).replace('.', ',');
+        }
+
+        // Atualiza o limite da quantidade e devolve o subtotal do item
+        function tratar(select, qtd) {
+          var opcao = select.options[select.selectedIndex];
+
+          if (!opcao || !opcao.value) {
+            qtd.disabled = true;
+            return 0;
+          }
+
+          qtd.disabled = false;
+          qtd.max = opcao.dataset.estoque;
+
+          var quantidade = parseInt(qtd.value, 10);
+          if (!(quantidade > 0)) return 0;
+
+          return (Number(opcao.dataset.preco) || 0) * quantidade;
+        }
+
+        function atualizar() {
+          var soma =
+            tratar(selectProduto, qtdProduto) +
+            tratar(selectLivro, qtdLivro);
+
+          total.textContent = formatar(soma);
+        }
+
+        selectProduto.addEventListener('change', atualizar);
+        selectLivro.addEventListener('change', atualizar);
+        qtdProduto.addEventListener('input', atualizar);
+        qtdLivro.addEventListener('input', atualizar);
+
+        atualizar();
+      })();
+    </script>
+
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>
